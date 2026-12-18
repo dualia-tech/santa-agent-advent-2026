@@ -67,18 +67,7 @@ __pycache__/
  
 ---
  
-### Preparar el entorno
- 
-```bash
-python -m venv .venv
-source .venv/bin/activate      # en Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env           # en Windows: copy .env.example .env
-```
- 
 
-
----
 
 ### Paso 1. La hoja de cálculo
 
@@ -160,7 +149,7 @@ Python necesita permiso para leer tu hoja. Ese permiso se gestiona desde Google 
 En **APIs y servicios → Biblioteca**, busca y habilita:
 
 - **Google Sheets API** (la usamos hoy)
-- **Gmail API** (la usaremos el día 21; la habilitamos ahora para no volver)
+- **Gmail API** (la usaremos en dias posteriores)
 
 #### 2.3 Pantalla de consentimiento OAuth
 
@@ -220,13 +209,13 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 
-# Hoy solo necesitamos leer. El permiso de Gmail se agrega el día 21.
+# Hoy solo necesitamos permiso de lectura del Google Sheet.
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
 TOKEN = Path("token.json")
-CREDENCIALES = Path("credentials.json")
+CREDENTIALS = Path("credentials.json")
 
-
-def obtener_credenciales() -> Credentials:
+#Obtener las credenciales para poder leer el Google Sheet
+def get_credentials() -> Credentials:
     creds = None
     if TOKEN.exists():
         creds = Credentials.from_authorized_user_file(str(TOKEN), SCOPES)
@@ -234,8 +223,8 @@ def obtener_credenciales() -> Credentials:
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
-            flujo = InstalledAppFlow.from_client_secrets_file(str(CREDENCIALES), SCOPES)
-            creds = flujo.run_local_server(port=0)
+            flow = InstalledAppFlow.from_client_secrets_file(str(CREDENTIALS), SCOPES)
+            creds = flow.run_local_server(port=0)
         TOKEN.write_text(creds.to_json())
     return creds
 ```
@@ -322,7 +311,9 @@ Se leyeron 13 cotizaciones
 ```
 agente-polo-norte/
 ├── README.md
-├── auth.py                         # autenticación con Google
+├── docs
+    ├── day-18.csv     # documentacion de cada dia
+├── auth.py                       # autenticación con Google
 ├── main.py                       # lectura de la hoja
 ├── dummy-data
     ├── cotizaciones_polo_norte.csv     # datos de prueba
