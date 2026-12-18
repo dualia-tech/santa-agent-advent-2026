@@ -324,7 +324,7 @@ agente-polo-norte/
 ├── README.md
 ├── auth.py                         # autenticación con Google
 ├── main.py                       # lectura de la hoja
-├── data
+├── dummy-data
     ├── cotizaciones_polo_norte.csv     # datos de prueba
 ├── requirements.txt
 ├── .env.example
