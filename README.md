@@ -2,9 +2,14 @@
 
 Un agente de IA que ayuda a Santa a dar seguimiento a sus cotizaciones. Se construye paso a paso, un día a la vez, durante el **Calendario de Adviento de IA de [Dualia](https://github.com/)** (días 17 a 24).
 
-> Santa quiere vacaciones después de Navidad. Para lograrlo, necesita ayuda.
+
+> ℹ️ Revisa el [**TikTok de Dualia** ](https://www.tiktok.com/@dualia.tech) para ver como llegamos hasta aquí al día 17 de nuestro calendario de adviento para crear un agente con IA.
+
+
 
 ## El problema
+
+> Santa quiere vacaciones después de Navidad. Para lograrlo, necesita ayuda.
 
 El taller de Santa recibió muchas solicitudes de regalos de otros seres mágicos, como los Reyes Magos, y les envió cotizaciones. Algunos respondieron, otros están interesados y otros dejaron de contestar. Los elfos están al límite y Santa no puede recordar todas las conversaciones.
 
