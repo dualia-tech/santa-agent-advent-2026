@@ -96,6 +96,13 @@ Hoy no se llama a ningún servicio. El trabajo es de diseño: el objetivo, el al
 
 </details>
 
+<details>
+<summary><strong>📅 Día 19 — Criterios para seleccionar oportunidades</strong> ✅</summary>
+ 
+👉 [Ver Día 19](docs/day-19.md)
+ 
+</details>
+
 <!--
 PLANTILLA PARA LOS SIGUIENTES DÍAS (copia, pega debajo del toggle anterior y completa):
 
