@@ -103,6 +103,13 @@ Hoy no se llama a ningún servicio. El trabajo es de diseño: el objetivo, el al
  
 </details>
 
+<details>
+<summary><strong>📅 Día 20 — El prompt y el comportamiento del modelo</strong> ✅</summary>
+
+ 👉 [Ver Día 20](docs/day-20.md)
+ 
+</details>
+
 <!--
 PLANTILLA PARA LOS SIGUIENTES DÍAS (copia, pega debajo del toggle anterior y completa):
 
