@@ -69,9 +69,9 @@ El modelo **propone** y el sistema **valida y ejecuta**.
 |---|---|---|
 | 17 | Objetivo, alcance y reglas de negocio | ✅ |
 | 18 | Crear Google Sheets y consultar sus registros desde Python | ✅ |
-| 19 | Implementar los criterios para seleccionar oportunidades | ⏳ |
-| 20 | Crear el prompt y definir el comportamiento del modelo | ⏳ |
-| 21 | Implementar Function Calling y conectar Gmail | ⏳ |
+| 19 | Implementar los criterios para seleccionar oportunidades | ✅ |
+| 20 | Crear el prompt y definir el comportamiento del modelo | ✅ |
+| 21 | Implementar Function Calling y conectar Gmail | ✅ |
 | 22 | Integrar el ciclo completo y ejecutar el agente | ⏳ |
 | 23 | Probar escenarios, errores y decisiones | ⏳ |
 | 24 | Demostración completa del ayudante del Polo Norte | ⏳ |
@@ -107,6 +107,13 @@ Hoy no se llama a ningún servicio. El trabajo es de diseño: el objetivo, el al
 <summary><strong>📅 Día 20 — El prompt y el comportamiento del modelo</strong> ✅</summary>
 
  👉 [Ver Día 20](docs/day-20.md)
+ 
+</details>
+
+<details>
+<summary><strong>📅 Día 21 -  Implementar Function Calling y conectar Gmail </strong> ✅</summary>
+
+ 👉 [Ver Día 21](docs/day-21.md)
  
 </details>
 
