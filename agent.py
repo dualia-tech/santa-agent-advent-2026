@@ -1,0 +1,97 @@
+"""Día 22: el agente completo.
+
+Lee la hoja, selecciona las oportunidades, pide a Gemini los borradores y los crea
+en Gmail. Nunca envía correos: todo queda pendiente de la aprobación de Santa.
+"""
+import os
+import sys
+from datetime import date
+
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+
+from prompts import SYSTEM_PROMPT, build_user_message
+from selection import Selection, print_summary, select_opportunities
+from sheets import read_quotes
+from tools import CREATE_DRAFT_TOOL, run_tool_calls
+
+load_dotenv()
+
+MAX_TURNS = 5   # tope de seguridad para no quedarnos en un ciclo infinito
+
+
+def build_config() -> types.GenerateContentConfig:
+    """Configuración del modelo: prompt del sistema y herramienta, sin ejecución automática."""
+    return types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT,
+        tools=[CREATE_DRAFT_TOOL],
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+    )
+
+
+def run_agent(
+    selection: Selection, client: genai.Client, model: str
+) -> tuple[str, dict[str, str]]:
+    """Ejecuta el ciclo completo y devuelve el resumen del modelo y los borradores creados."""
+    contents = [
+        types.Content(role="user", parts=[types.Part(text=build_user_message(selection))])
+    ]
+    created: dict[str, str] = {}
+    config = build_config()
+
+    for turn in range(1, MAX_TURNS + 1):
+        response = client.models.generate_content(
+            model=model, contents=contents, config=config
+        )
+        function_calls = response.function_calls or []
+
+        if not function_calls:
+            return response.text or "", created
+
+        print(f"\nTurno {turn}: el modelo pidió {len(function_calls)} llamada(s) a herramientas")
+        executed = run_tool_calls(function_calls, selection, created)
+        for call, (result, _) in zip(function_calls, executed):
+            print(f"  - {call.name} · {result}")
+
+        contents.append(response.candidates[0].content)
+        contents.append(types.Content(role="user", parts=[part for _, part in executed]))
+
+    return "El agente alcanzó el máximo de turnos sin un resumen final.", created
+
+
+def report_run(selection: Selection, created: dict[str, str]) -> None:
+    """Reporte determinista de la ejecución, además del resumen que escribe el modelo."""
+    print(f"\nBorradores creados en esta ejecución ({len(created)}):")
+    for quote_id, draft_id in created.items():
+        print(f"  - {quote_id} → borrador {draft_id}")
+    if not created:
+        print("  (ninguno)")
+
+    pending = [row for row in selection.opportunities if row["id_cotizacion"] not in created]
+    if pending:
+        print(f"\nOportunidades sin borrador ({len(pending)}):")
+        for row in pending:
+            print(f"  - {row['id_cotizacion']} · {row['cliente']} → {row['reason']}")
+
+    print("\nNingún correo fue enviado: los borradores esperan la aprobación de Santa.")
+
+
+def main() -> None:
+    reference_date = date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else None
+
+    selection = select_opportunities(read_quotes(), today=reference_date)
+    print_summary(selection)
+
+    if not selection.opportunities:
+        print("\nNo hay oportunidades para redactar en esta ejecución.")
+        return
+
+    client = genai.Client()   # lee GEMINI_API_KEY del entorno
+    summary, created = run_agent(selection, client, os.environ["GEMINI_MODEL"])
+    print("\n" + summary)
+    report_run(selection, created)
+
+
+if __name__ == "__main__":
+    main()
