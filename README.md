@@ -72,7 +72,7 @@ El modelo **propone** y el sistema **valida y ejecuta**.
 | 19 | Implementar los criterios para seleccionar oportunidades | ✅ |
 | 20 | Crear el prompt y definir el comportamiento del modelo | ✅ |
 | 21 | Implementar Function Calling y conectar Gmail | ✅ |
-| 22 | Integrar el ciclo completo y ejecutar el agente | ⏳ |
+| 22 | Integrar el ciclo completo y ejecutar el agente | ✅ |
 | 23 | Probar escenarios, errores y decisiones | ⏳ |
 | 24 | Demostración completa del ayudante del Polo Norte | ⏳ |
 
@@ -114,6 +114,13 @@ Hoy no se llama a ningún servicio. El trabajo es de diseño: el objetivo, el al
 <summary><strong>📅 Día 21 -  Implementar Function Calling y conectar Gmail </strong> ✅</summary>
 
  👉 [Ver Día 21](docs/day-21.md)
+ 
+</details>
+
+<details>
+<summary><strong>📅 Día 22 - Integrar el ciclo completo y ejecutar el agente  </strong> ✅</summary>
+
+ 👉 [Ver Día 22](docs/day-22.md)
  
 </details>
 
