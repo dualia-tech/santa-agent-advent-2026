@@ -1,15 +1,17 @@
-"""Pruebas de la herramienta create_draft.
+"""Pruebas de la herramienta create_draft (día 21).
 
 No llaman a Gemini ni a Gmail: la creación del borrador se mockea.
 Ejecutar:  python -m unittest -v
 """
 import base64
 import unittest
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
 import gmail
 import tools
 from google.genai import types
+from googleapiclient.errors import HttpError
 from selection import Selection
 
 
@@ -54,16 +56,79 @@ class ToolDeclarationTests(unittest.TestCase):
 
 
 class BuildMessageTests(unittest.TestCase):
-    def test_message_has_recipient_subject_and_body(self):
-        message = gmail.build_message("melchor@ejemplo.example", "Asunto", "Cuerpo")
+    def test_message_has_recipient_subject_body_and_quote_header(self):
+        message = gmail.build_message(
+            "melchor@ejemplo.example", "Asunto", "Cuerpo", "COT-001"
+        )
         raw = base64.urlsafe_b64decode(message["raw"]).decode("utf-8")
         self.assertIn("To: melchor@ejemplo.example", raw)
         self.assertIn("Subject: Asunto", raw)
+        self.assertIn("X-Polo-Norte-Quote-Id: COT-001", raw)
         self.assertIn("Cuerpo", raw)
 
     def test_gmail_module_has_no_send_function(self):
         for name in dir(gmail):
             self.assertNotIn("send", name.lower())
+
+
+class ExistingDraftsTests(unittest.TestCase):
+    def test_reads_headers_across_pages_and_ignores_other_drafts(self):
+        service = MagicMock()
+        drafts_api = service.users.return_value.drafts.return_value
+        drafts_api.list.return_value.execute.side_effect = [
+            {"drafts": [{"id": "d1"}, {"id": "d2"}], "nextPageToken": "page-2"},
+            {"drafts": [{"id": "d3"}]},
+        ]
+        drafts_api.get.return_value.execute.side_effect = [
+            {
+                "message": {
+                    "payload": {
+                        "headers": [
+                            {"name": "To", "value": "melchor@ejemplo.example"},
+                            {"name": "x-polo-norte-quote-id", "value": " COT-001 "},
+                        ]
+                    }
+                }
+            },
+            {
+                "message": {
+                    "payload": {
+                        "headers": [
+                            {"name": "To", "value": "otro@ejemplo.example"},
+                        ]
+                    }
+                }
+            },
+            {
+                "message": {
+                    "payload": {
+                        "headers": [
+                            {"name": "X-Polo-Norte-Quote-Id", "value": "COT-002"},
+                        ]
+                    }
+                }
+            },
+        ]
+
+        with patch("gmail.build", return_value=service) as mock_build:
+            with patch("gmail.get_credentials", return_value="creds"):
+                result = gmail.existing_drafts()
+
+        self.assertEqual(result, {"COT-001": "d1", "COT-002": "d3"})
+        self.assertEqual(drafts_api.list.call_count, 2)
+        self.assertEqual(
+            drafts_api.list.call_args_list[0].kwargs,
+            {"userId": "me", "maxResults": 100},
+        )
+        self.assertEqual(
+            drafts_api.list.call_args_list[1].kwargs,
+            {"userId": "me", "maxResults": 100, "pageToken": "page-2"},
+        )
+        self.assertEqual(
+            drafts_api.get.call_args_list[0].kwargs,
+            {"userId": "me", "id": "d1", "format": "metadata"},
+        )
+        mock_build.assert_called_once_with("gmail", "v1", credentials="creds")
 
 
 class ExecuteCreateDraftTests(unittest.TestCase):
@@ -81,6 +146,7 @@ class ExecuteCreateDraftTests(unittest.TestCase):
             recipient="melchor@ejemplo.example",
             subject="Seguimiento de su cotización",
             body=valid_args()["body"],
+            quote_id="COT-001",
         )
 
     def test_recipient_is_compared_without_case_or_spaces(self):
@@ -99,6 +165,16 @@ class ExecuteCreateDraftTests(unittest.TestCase):
     def test_recipient_must_match_the_sheet(self):
         result = tools.execute_create_draft(
             valid_args(recipient="otro@ejemplo.example"), self.selection, self.created
+        )
+        self.assertEqual(result["status"], "rejected")
+        self.assertIn("destinatario", result["error"])
+        self.mock_create.assert_not_called()
+
+    def test_recipient_with_display_name_is_rejected(self):
+        result = tools.execute_create_draft(
+            valid_args(recipient="Melchor <melchor@ejemplo.example>"),
+            self.selection,
+            self.created,
         )
         self.assertEqual(result["status"], "rejected")
         self.assertIn("destinatario", result["error"])
@@ -125,6 +201,15 @@ class ExecuteCreateDraftTests(unittest.TestCase):
         self.assertEqual(result["status"], "rejected")
         self.assertIn("máximo", result["error"])
         self.mock_create.assert_not_called()
+
+    def test_gmail_error_is_reported_and_created_is_not_updated(self):
+        self.mock_create.side_effect = HttpError(
+            SimpleNamespace(status=500, reason="Server Error"), b"boom"
+        )
+        result = tools.execute_create_draft(valid_args(), self.selection, self.created)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("Gmail", result["error"])
+        self.assertEqual(self.created, {})
 
 
 class RunToolCallsTests(unittest.TestCase):
