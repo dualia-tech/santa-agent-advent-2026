@@ -73,7 +73,7 @@ El modelo **propone** y el sistema **valida y ejecuta**.
 | 20 | Crear el prompt y definir el comportamiento del modelo | ✅ |
 | 21 | Implementar Function Calling y conectar Gmail | ✅ |
 | 22 | Integrar el ciclo completo y ejecutar el agente | ✅ |
-| 23 | Probar escenarios, errores y decisiones | ⏳ |
+| 23 | Probar escenarios, errores y decisiones | ✅ |
 | 24 | Demostración completa del ayudante del Polo Norte | ⏳ |
 
 ## Bitácora día a día
@@ -121,6 +121,13 @@ Hoy no se llama a ningún servicio. El trabajo es de diseño: el objetivo, el al
 <summary><strong>📅 Día 22 - Integrar el ciclo completo y ejecutar el agente  </strong> ✅</summary>
 
  👉 [Ver Día 22](docs/day-22.md)
+ 
+</details>
+
+<details>
+<summary><strong>📅 Día 23 - Probar escenarios, errores y decisiones </strong> ✅</summary>
+
+ 👉 [Ver Día 23](docs/day-23.md)
  
 </details>
 
