@@ -92,6 +92,7 @@ def execute_create_draft(
             recipient=str(args["recipient"]).strip(),
             subject=str(args["subject"]).strip(),
             body=str(args["body"]),
+            quote_id=quote_id,
         )
     except HttpError as error:
         return {
