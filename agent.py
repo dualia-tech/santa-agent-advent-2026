@@ -1,16 +1,20 @@
-"""Día 22: el agente completo.
+"""Día 22 y 23: el agente completo.
 
 Lee la hoja, selecciona las oportunidades, pide a Gemini los borradores y los crea
 en Gmail. Nunca envía correos: todo queda pendiente de la aprobación de Santa.
+En el día 23 se evita duplicar borradores ya creados por el agente.
 """
 import os
 import sys
+from dataclasses import replace
 from datetime import date
 
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
+from google.genai import errors, types
+from googleapiclient.errors import HttpError
 
+from gmail import existing_drafts
 from prompts import SYSTEM_PROMPT, build_user_message
 from selection import Selection, print_summary, select_opportunities
 from sheets import read_quotes
@@ -41,9 +45,12 @@ def run_agent(
     config = build_config()
 
     for turn in range(1, MAX_TURNS + 1):
-        response = client.models.generate_content(
-            model=model, contents=contents, config=config
-        )
+        try:
+            response = client.models.generate_content(
+                model=model, contents=contents, config=config
+            )
+        except errors.APIError as error:
+            return f"Gemini no respondió ({error}). Se detuvo la ejecución.", created
         function_calls = response.function_calls or []
 
         if not function_calls:
@@ -77,18 +84,57 @@ def report_run(selection: Selection, created: dict[str, str]) -> None:
     print("\nNingún correo fue enviado: los borradores esperan la aprobación de Santa.")
 
 
+def filter_existing(
+    selection: Selection, existing: dict[str, str]
+) -> tuple[Selection, list[dict]]:
+    """Separa las oportunidades que ya tienen un borrador del agente en Gmail."""
+    remaining = []
+    skipped = []
+    for row in selection.opportunities:
+        quote_id = row["id_cotizacion"]
+        if quote_id in existing:
+            skipped.append({**row, "existing_draft_id": existing[quote_id]})
+        else:
+            remaining.append(row)
+    return replace(selection, opportunities=remaining), skipped
+
+
 def main() -> None:
     reference_date = date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else None
 
     selection = select_opportunities(read_quotes(), today=reference_date)
-    print_summary(selection)
-
     if not selection.opportunities:
+        print_summary(selection)
         print("\nNo hay oportunidades para redactar en esta ejecución.")
         return
 
+    try:
+        existing = existing_drafts()
+    except HttpError as error:
+        print(f"No se pudieron revisar los borradores existentes en Gmail: {error}")
+        return
+
+    selection, skipped = filter_existing(selection, existing)
+    print_summary(selection)
+    if skipped:
+        print(f"\nYa tienen borrador en Gmail ({len(skipped)}):")
+        for row in skipped:
+            print(
+                f"  - {row['id_cotizacion']} · {row['cliente']} "
+                f"→ borrador {row['existing_draft_id']}"
+            )
+
+    if not selection.opportunities:
+        print("\nNo hay oportunidades nuevas para redactar en esta ejecución.")
+        return
+
+    model = os.environ.get("GEMINI_MODEL")
+    if not model:
+        print("\nFalta GEMINI_MODEL en el entorno (.env).")
+        return
+
     client = genai.Client()   # lee GEMINI_API_KEY del entorno
-    summary, created = run_agent(selection, client, os.environ["GEMINI_MODEL"])
+    summary, created = run_agent(selection, client, model)
     print("\n" + summary)
     report_run(selection, created)
 
