@@ -16,7 +16,7 @@ TODAY = date(2026, 12, 17)   # fecha para la que se calcularon los datos de prue
 
 def load_csv() -> list[dict]:
     """Lee el CSV igual que lo haría gspread: monto y seguimientos como números."""
-    path = Path(__file__).parent / "data-dummy" / "cotizaciones_polo_norte.csv"
+    path = Path(__file__).parent / "dummy-data" / "cotizaciones_polo_norte.csv"
     with path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
     for row in rows:
