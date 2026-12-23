@@ -1,4 +1,4 @@
-"""Criterios para seleccionar las oportunidades que necesitan seguimiento.
+"""Día 19: criterios para seleccionar las oportunidades que necesitan seguimiento.
 
 Python decide, con reglas deterministas, qué cotizaciones merecen seguimiento.
 El modelo solo redacta sobre lo que esta función le entrega.
@@ -27,6 +27,24 @@ def _parse_date(text: str) -> date:
 
 def days_since_contact(row: dict, today: date) -> int:
     return (today - _parse_date(row["fecha_ultimo_contacto"])).days
+
+
+def _parse_follow_ups(row: dict) -> int | None:
+    """Convierte num_seguimientos en entero. Vacío cuenta como 0; inválido devuelve None."""
+    raw = row.get("num_seguimientos")
+    if raw is None or str(raw).strip() == "":
+        return 0
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def _parse_amount(row: dict) -> float | None:
+    try:
+        return float(row["monto"])
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def needs_follow_up(status: str, days: int) -> bool:
@@ -92,16 +110,28 @@ def select_opportunities(quotes: list[dict], today: date | None = None) -> Selec
         if not needs_follow_up(status, days):
             continue
 
-        # Regla 5: demasiados seguimientos, se sugiere cerrar en lugar de insistir
-        if int(row["num_seguimientos"] or 0) >= config.MAX_FOLLOW_UPS:
+        # Regla 5: demasiados seguimientos, se sugiere cerrar en lugar de insistir.
+        # Respondió queda exento: el cliente ya contestó y merece una respuesta.
+        follow_ups = _parse_follow_ups(row)
+        if follow_ups is None:
+            result.missing_data.append(
+                _with_reason(row, "El número de seguimientos no es válido")
+            )
+            continue
+        if status != config.STATUS_REPLIED and follow_ups >= config.MAX_FOLLOW_UPS:
             result.suggest_close.append(
-                _with_reason(row, f"Ya tiene {row['num_seguimientos']} seguimientos sin éxito")
+                _with_reason(row, f"Ya tiene {follow_ups} seguimientos sin éxito")
             )
             continue
 
         # Regla 6: sin correo no hay a quién escribir, y no se inventa
         if not str(row["email"]).strip():
             result.missing_data.append(_with_reason(row, "Falta el correo del contacto"))
+            continue
+
+        # Un monto no numérico rompería la priorización: se reporta, no se adivina
+        if _parse_amount(row) is None:
+            result.missing_data.append(_with_reason(row, "El monto no es válido"))
             continue
 
         candidates.append(
