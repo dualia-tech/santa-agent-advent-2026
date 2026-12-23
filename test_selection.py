@@ -1,5 +1,6 @@
 """Pruebas de la selección de oportunidades (día 19).
-Usar unittest, que viene con Python: no hay que instalar nada.
+
+Usan unittest, que viene con Python: no hay que instalar nada.
 Ejecutar:  python -m unittest -v
 """
 import csv
@@ -15,7 +16,7 @@ TODAY = date(2026, 12, 17)   # fecha para la que se calcularon los datos de prue
 
 def load_csv() -> list[dict]:
     """Lee el CSV igual que lo haría gspread: monto y seguimientos como números."""
-    path = Path(__file__).parent / "dummy-data" / "cotizaciones_polo_norte.csv"
+    path = Path(__file__).parent / "data-dummy" / "cotizaciones_polo_norte.csv"
     with path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
     for row in rows:
@@ -115,10 +116,40 @@ class SpecificCaseTests(unittest.TestCase):
         self.assertEqual(len(result.missing_data), 1)
         self.assertIn("Pendiente", result.missing_data[0]["reason"])
 
-    def test_rule_5_applies_literally_to_replied_too(self):
-        # Caso límite a revisar: un cliente que respondió pero ya tiene 3 seguimientos previos
-        result = select_opportunities([make_row(estado="Respondió", num_seguimientos=3)], today=TODAY)
-        self.assertEqual(len(result.suggest_close), 1)
+    def test_replied_with_three_follow_ups_still_gets_a_draft(self):
+        # Decisión del día 23: Respondió queda exento de la regla 5
+        result = select_opportunities(
+            [make_row(estado="Respondió", num_seguimientos=3)], today=TODAY
+        )
+        self.assertEqual(len(result.opportunities), 1)
+        self.assertEqual(result.suggest_close, [])
+
+    def test_rule_5_suggests_closing_for_other_statuses_with_three_follow_ups(self):
+        for status in ("Interesado", "Sin respuesta"):
+            with self.subTest(status=status):
+                result = select_opportunities(
+                    [make_row(estado=status, num_seguimientos=3)], today=TODAY
+                )
+                self.assertEqual(len(result.suggest_close), 1)
+                self.assertEqual(result.opportunities, [])
+
+    def test_invalid_follow_ups_are_reported(self):
+        result = select_opportunities(
+            [make_row(num_seguimientos="muchos")], today=TODAY
+        )
+        self.assertEqual(result.opportunities, [])
+        self.assertEqual(len(result.missing_data), 1)
+        self.assertIn("seguimientos", result.missing_data[0]["reason"])
+
+    def test_invalid_amount_is_reported(self):
+        result = select_opportunities([make_row(monto="mucho")], today=TODAY)
+        self.assertEqual(result.opportunities, [])
+        self.assertEqual(len(result.missing_data), 1)
+        self.assertEqual(result.missing_data[0]["reason"], "El monto no es válido")
+
+    def test_empty_follow_ups_count_as_zero(self):
+        result = select_opportunities([make_row(num_seguimientos="")], today=TODAY)
+        self.assertEqual(len(result.opportunities), 1)
 
 
 if __name__ == "__main__":
