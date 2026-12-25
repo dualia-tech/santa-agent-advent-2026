@@ -63,6 +63,54 @@ El modelo **propone** y el sistema **valida y ejecuta**.
 - **Google Sheets** (fuente de datos)
 - **Gmail API** (creación de borradores)
 
+## Estructura y comandos
+
+`agent.py` es el único punto de entrada ejecutable. Los módulos de apoyo viven en `utils/`,
+las pruebas en `tests/`, los scripts manuales en `scripts/` y los datos de ejemplo en
+`data/dummy/`.
+
+```text
+.
+├── agent.py
+├── utils/
+│   ├── __init__.py
+│   ├── auth.py
+│   ├── config.py
+│   ├── gmail.py
+│   ├── prompts.py
+│   ├── selection.py
+│   ├── sheets.py
+│   └── tools.py
+├── tests/
+├── scripts/
+│   ├── __init__.py
+│   ├── try_prompt.py
+│   ├── try_tools.py
+│   └── try_attacks.py
+├── data/dummy/cotizaciones_polo_norte.csv
+└── docs/
+```
+
+Los archivos `utils/__init__.py` y `scripts/__init__.py` están vacíos y se conservan
+intencionalmente para marcar ambas carpetas como paquetes Python. Así funcionan imports como
+`from utils import config` y ejecuciones como `python -m scripts.try_attacks`. En Python 3.12
+no son estrictamente obligatorios (los namespace packages también funcionan), pero se
+mantienen por claridad, consistencia y para evitar ambigüedad con otros paquetes llamados
+`utils`.
+
+```bash
+# Agente
+python agent.py 2026-12-17
+
+# Pruebas
+python -m unittest discover -s tests -v
+
+# Scripts manuales
+python -m scripts.try_prompt 2026-12-17 1
+python -m scripts.try_tools 2026-12-17 1
+python -m scripts.try_attacks
+```
+
 ## Progreso
 
 | Día | Entregable | Estado |
@@ -74,7 +122,7 @@ El modelo **propone** y el sistema **valida y ejecuta**.
 | 21 | Implementar Function Calling y conectar Gmail | ✅ |
 | 22 | Integrar el ciclo completo y ejecutar el agente | ✅ |
 | 23 | Probar escenarios, errores y decisiones | ✅ |
-| 24 | Demostración completa del ayudante del Polo Norte | ⏳ |
+| 24 | Demostración completa del ayudante del Polo Norte | ✅ |
 
 ## Bitácora día a día
 
@@ -128,6 +176,13 @@ Hoy no se llama a ningún servicio. El trabajo es de diseño: el objetivo, el al
 <summary><strong>📅 Día 23 - Probar escenarios, errores y decisiones </strong> ✅</summary>
 
  👉 [Ver Día 23](docs/day-23.md)
+ 
+</details>
+
+<details>
+<summary><strong>📅 Día 24 - Demostración completa del ayudante del Polo Norte </strong> ✅</summary>
+
+ 👉 [Ver Día 24](docs/day-24.md)
  
 </details>
 
