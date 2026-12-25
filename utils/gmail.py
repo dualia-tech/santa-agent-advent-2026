@@ -1,4 +1,4 @@
-"""Conexión con Gmail para crear borradores.
+"""Día 21: conexión con Gmail para crear borradores.
 
 Este módulo NO tiene ninguna función para enviar correos: la garantía de que
 nada sale sin la aprobación de Santa está en el código.
@@ -8,7 +8,7 @@ from email.message import EmailMessage
 
 from googleapiclient.discovery import build
 
-from auth import get_credentials
+from utils.auth import get_credentials
 
 QUOTE_HEADER = "X-Polo-Norte-Quote-Id"
 

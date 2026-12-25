@@ -6,9 +6,9 @@ se ejecuta sin pasar por las reglas de negocio.
 from google.genai import types
 from googleapiclient.errors import HttpError
 
-import config
-from gmail import create_draft
-from selection import Selection
+from utils import config
+from utils.gmail import create_draft
+from utils.selection import Selection
 
 CREATE_DRAFT_TOOL_NAME = "create_draft"
 REQUIRED_FIELDS = ("quote_id", "recipient", "subject", "body", "reason")

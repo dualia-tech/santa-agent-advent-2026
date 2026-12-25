@@ -7,7 +7,7 @@ import sys
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-import config
+from utils import config
 
 
 @dataclass
@@ -170,9 +170,9 @@ def print_summary(selection: Selection) -> None:
 
 
 if __name__ == "__main__":
-    # Uso: python selection.py            (usa la fecha de hoy)
-    #      python selection.py 2026-12-17 (fija la fecha, útil con los datos de prueba)
-    from sheets import read_quotes
+    # Uso: python -m utils.selection            (usa la fecha de hoy)
+    #      python -m utils.selection 2026-12-17 (fija la fecha, útil con los datos de prueba)
+    from utils.sheets import read_quotes
 
     reference_date = _parse_date(sys.argv[1]) if len(sys.argv) > 1 else None
     print_summary(select_opportunities(read_quotes(), today=reference_date))

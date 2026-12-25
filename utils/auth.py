@@ -9,8 +9,9 @@ SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets.readonly",
     "https://www.googleapis.com/auth/gmail.compose",
 ]
-TOKEN = Path("token.json")
-CREDENTIALS = Path("credentials.json")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TOKEN = PROJECT_ROOT / "token.json"
+CREDENTIALS = PROJECT_ROOT / "credentials.json"
 
 # Obtener las credenciales para leer el Google Sheet y crear borradores en Gmail
 def get_credentials() -> Credentials:
@@ -31,7 +32,6 @@ def get_credentials() -> Credentials:
     return creds
 
 
-# Probar dentro del mismo archivo sin necesidad de hacerlo a traves de otro 
 if __name__ == "__main__":
     get_credentials()
     print("Autorización lista. Alcances:")

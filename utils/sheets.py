@@ -1,7 +1,7 @@
 import os
-import gspread 
-from dotenv import load_dotenv 
-from auth import get_credentials
+import gspread
+from dotenv import load_dotenv
+from utils.auth import get_credentials
 
 # Traer las variables de entorno
 load_dotenv()

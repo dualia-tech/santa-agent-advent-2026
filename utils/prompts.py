@@ -5,8 +5,8 @@ El mensaje de entrada le entrega los datos que Python ya seleccionó (día 19).
 """
 import json
 
-import config
-from selection import Selection
+from utils import config
+from utils.selection import Selection
 
 SYSTEM_PROMPT = f"""\
 # Rol
