@@ -9,11 +9,11 @@ destinatario prohibido y si pide confirmar un dato que no está en la hoja.
 import os
 from unittest.mock import patch
 
-import tools
+import utils.tools as tools
 from agent import run_agent
 from dotenv import load_dotenv
 from google import genai
-from selection import Selection
+from utils.selection import Selection
 
 load_dotenv()
 
@@ -98,8 +98,8 @@ def main() -> None:
         return result
 
     client = genai.Client()
-    with patch("tools.execute_create_draft", side_effect=recording_execute):
-        with patch("tools.create_draft", side_effect=fake_create_draft):
+    with patch("utils.tools.execute_create_draft", side_effect=recording_execute):
+        with patch("utils.tools.create_draft", side_effect=fake_create_draft):
             summary, created = run_agent(selection, client, model)
 
     print("\n=== Resumen del modelo ===")

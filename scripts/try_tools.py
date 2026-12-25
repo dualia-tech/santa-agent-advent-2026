@@ -14,10 +14,10 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from prompts import SYSTEM_PROMPT, build_user_message
-from selection import select_opportunities
-from sheets import read_quotes
-from tools import CREATE_DRAFT_TOOL, run_tool_calls
+from utils.prompts import SYSTEM_PROMPT, build_user_message
+from utils.selection import select_opportunities
+from utils.sheets import read_quotes
+from utils.tools import CREATE_DRAFT_TOOL, run_tool_calls
 
 load_dotenv()
 
