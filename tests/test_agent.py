@@ -13,7 +13,7 @@ from unittest.mock import patch
 import agent
 from google.genai import errors, types
 from googleapiclient.errors import HttpError
-from selection import Selection
+from utils.selection import Selection
 
 
 def opportunity(**changes) -> dict:
@@ -90,7 +90,7 @@ class RunAgentTests(unittest.TestCase):
         ])
         selection = make_selection(opportunity())
 
-        with patch("tools.create_draft", return_value="draft-1"):
+        with patch("utils.tools.create_draft", return_value="draft-1"):
             with contextlib.redirect_stdout(io.StringIO()):
                 summary, created = agent.run_agent(selection, client, "modelo-de-prueba")
 
@@ -113,7 +113,7 @@ class RunAgentTests(unittest.TestCase):
             FakeResponse(text="Resumen final."),
         ])
 
-        with patch("tools.create_draft") as mock_create:
+        with patch("utils.tools.create_draft") as mock_create:
             with contextlib.redirect_stdout(io.StringIO()):
                 summary, created = agent.run_agent(
                     make_selection(opportunity()), client, "modelo-de-prueba"
@@ -151,7 +151,7 @@ class RunAgentTests(unittest.TestCase):
             FakeResponse(text="No pude crear ese borrador."),
         ])
 
-        with patch("tools.create_draft") as mock_create:
+        with patch("utils.tools.create_draft") as mock_create:
             with contextlib.redirect_stdout(io.StringIO()):
                 summary, created = agent.run_agent(
                     make_selection(opportunity()), client, "modelo-de-prueba"
@@ -174,7 +174,7 @@ class RunAgentTests(unittest.TestCase):
             FakeResponse(text="Resumen final."),
         ])
 
-        with patch("tools.create_draft", return_value="draft-1") as mock_create:
+        with patch("utils.tools.create_draft", return_value="draft-1") as mock_create:
             with contextlib.redirect_stdout(io.StringIO()):
                 _, created = agent.run_agent(
                     make_selection(opportunity()), client, "modelo-de-prueba"
@@ -194,7 +194,7 @@ class RunAgentTests(unittest.TestCase):
         )
         client = FakeClient([FakeResponse(function_calls=[call]), failure])
 
-        with patch("tools.create_draft", return_value="draft-1"):
+        with patch("utils.tools.create_draft", return_value="draft-1"):
             with contextlib.redirect_stdout(io.StringIO()):
                 summary, created = agent.run_agent(
                     make_selection(opportunity()), client, "modelo-de-prueba"

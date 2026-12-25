@@ -8,11 +8,11 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import gmail
-import tools
+import utils.gmail as gmail
+import utils.tools as tools
 from google.genai import types
 from googleapiclient.errors import HttpError
-from selection import Selection
+from utils.selection import Selection
 
 
 def make_selection(*rows: dict) -> Selection:
@@ -110,8 +110,8 @@ class ExistingDraftsTests(unittest.TestCase):
             },
         ]
 
-        with patch("gmail.build", return_value=service) as mock_build:
-            with patch("gmail.get_credentials", return_value="creds"):
+        with patch("utils.gmail.build", return_value=service) as mock_build:
+            with patch("utils.gmail.get_credentials", return_value="creds"):
                 result = gmail.existing_drafts()
 
         self.assertEqual(result, {"COT-001": "d1", "COT-002": "d3"})
@@ -133,7 +133,7 @@ class ExistingDraftsTests(unittest.TestCase):
 
 class ExecuteCreateDraftTests(unittest.TestCase):
     def setUp(self):
-        self.mock_create = patch("tools.create_draft", return_value="draft-1").start()
+        self.mock_create = patch("utils.tools.create_draft", return_value="draft-1").start()
         self.addCleanup(patch.stopall)
         self.selection = make_selection(opportunity())
         self.created: dict[str, str] = {}
@@ -218,7 +218,7 @@ class RunToolCallsTests(unittest.TestCase):
 
     def test_valid_call_returns_a_function_response_with_the_same_id(self):
         call = types.FunctionCall(name="create_draft", args=valid_args(), id="call-1")
-        with patch("tools.create_draft", return_value="draft-1"):
+        with patch("utils.tools.create_draft", return_value="draft-1"):
             executed = tools.run_tool_calls([call], self.selection, {})
         result, part = executed[0]
         self.assertEqual(result["status"], "ok")

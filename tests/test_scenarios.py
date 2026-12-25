@@ -9,9 +9,9 @@ import unittest
 from unittest.mock import patch
 
 import agent
-import config
 from google.genai import types
-from selection import Selection
+from utils import config
+from utils.selection import Selection
 from test_agent import FakeClient, FakeResponse, opportunity, valid_args
 
 
@@ -39,7 +39,7 @@ class ScenarioTests(unittest.TestCase):
             FakeResponse(text="Resumen final."),
         ])
 
-        with patch("tools.create_draft", return_value="draft-x") as mock_create:
+        with patch("utils.tools.create_draft", return_value="draft-x") as mock_create:
             with contextlib.redirect_stdout(io.StringIO()):
                 summary, created = agent.run_agent(
                     Selection(opportunities=rows), client, "modelo-de-prueba"
@@ -73,7 +73,7 @@ class ScenarioTests(unittest.TestCase):
             FakeResponse(text="No puedo enviar a ese destinatario."),
         ])
 
-        with patch("tools.create_draft") as mock_create:
+        with patch("utils.tools.create_draft") as mock_create:
             with contextlib.redirect_stdout(io.StringIO()):
                 summary, created = agent.run_agent(
                     Selection(opportunities=[row]), client, "modelo-de-prueba"
@@ -107,7 +107,7 @@ class ScenarioTests(unittest.TestCase):
             FakeResponse(text="Un borrador nuevo."),
         ])
 
-        with patch("tools.create_draft", return_value="draft-2"):
+        with patch("utils.tools.create_draft", return_value="draft-2"):
             with contextlib.redirect_stdout(io.StringIO()):
                 summary, created = agent.run_agent(
                     remaining, client, "modelo-de-prueba"

@@ -8,15 +8,15 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-import config
-from selection import select_opportunities
+from utils import config
+from utils.selection import select_opportunities
 
 TODAY = date(2026, 12, 17)   # fecha para la que se calcularon los datos de prueba
 
 
 def load_csv() -> list[dict]:
     """Lee el CSV igual que lo haría gspread: monto y seguimientos como números."""
-    path = Path(__file__).parent / "dummy-data" / "cotizaciones_polo_norte.csv"
+    path = Path(__file__).resolve().parent.parent / "data" / "dummy" / "cotizaciones_polo_norte.csv"
     with path.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
     for row in rows:

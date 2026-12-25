@@ -8,9 +8,9 @@ import re
 import unittest
 from datetime import date
 
-import config
-from prompts import SYSTEM_PROMPT, build_user_message
-from selection import select_opportunities
+from utils import config
+from utils.prompts import SYSTEM_PROMPT, build_user_message
+from utils.selection import select_opportunities
 from test_selection import TODAY, load_csv, make_row
 
 
